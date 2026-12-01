@@ -1,13 +1,13 @@
 /**
  * OCS Space-format parser
- * Detects lines beginning with ×, extracts type/subtype/id.
- * Meta-iteration 4.1 · known-type filter to reduce prose false positives
+ * Detects lines beginning with ⫻ (U+2AFB), extracts type/subtype/id.
+ * Aligned to t333 canon 2.3.0 · known-type filter
  */
 
 const KNOWN_TYPES = new Set([
   'display', 'cmd', 'data', 'context', 'flow', 'protocol',
-  'tas', 'ptas', 'obj', 'state', 'query', 'spec',
-  'visual', 'header', 'end', 'mode', 'lang'
+  'logic', 'query', 'team', 'rule', 'kicklang', 'spec', 'layer',
+  'tas', 'ptas', 'obj', 'state', 'visual', 'header', 'end', 'mode', 'lang'
 ]);
 
 function parseOcsSections(text) {
@@ -17,14 +17,14 @@ function parseOcsSections(text) {
   const sections = [];
   let current = null;
 
-  // ×[whitespace]type[/subtype][:id]
-  const headerRe = /^\u00d7\s*([a-zA-Z0-9_-]+)(?:\/([a-zA-Z0-9_-]+))?(?::\s*([^\n]*))?$/;
+  // ⫻type[/subtype][:id]  — no leading whitespace (canon)
+  const headerRe = /^\u2afb([a-zA-Z0-9_-]+)(?:\/([a-zA-Z0-9_-]+))?(?::\s*([^\n]*))?$/;
 
   for (let i = 0; i < lines.length; i++) {
     const line = lines[i];
     const trimmed = line.trimEnd();
 
-    if (trimmed.startsWith('×')) {
+    if (trimmed.startsWith('\u2afb')) {
       if (current) {
         current.body = current.bodyLines.join('\n').trimEnd();
         sections.push(current);
@@ -65,8 +65,8 @@ function parseOcsSections(text) {
 }
 
 function extractTypeFromHeader(header) {
-  if (!header || !header.startsWith('×')) return 'unknown';
-  const m = header.match(/^\u00d7\s*([a-zA-Z0-9_-]+)/);
+  if (!header || !header.startsWith('\u2afb')) return 'unknown';
+  const m = header.match(/^\u2afb([a-zA-Z0-9_-]+)/);
   if (!m) return 'unknown';
   const type = m[1].toLowerCase();
   return KNOWN_TYPES.has(type) ? type : 'unknown';

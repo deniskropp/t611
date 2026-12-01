@@ -20,7 +20,7 @@
     outlinePanel.id = 'ocs-outline-panel';
     outlinePanel.innerHTML = `
       <div class="ocs-outline-header">
-        <span>× Outline</span>
+        <span>⫻ Outline</span>
         <button class="ocs-outline-close" title="Hide">×</button>
       </div>
       <div class="ocs-outline-list"></div>
@@ -57,7 +57,7 @@
       // Skip pure prose false positives (unknown type)
       if (type === 'unknown') return;
 
-      const text = span.textContent.replace(/^×/, '').trim().slice(0, 42);
+      const text = span.textContent.replace(/^\u2afb/, '').trim().slice(0, 42);
 
       const item = document.createElement('div');
       item.className = `ocs-outline-item ocs-type-${type}`;
@@ -83,15 +83,15 @@
     let processed = 0;
     candidates.forEach(el => {
       if (el.dataset.ocsProcessed) return;
-      if (el.textContent && el.textContent.includes('×')) {
+      if (el.textContent && el.textContent.includes('\u2afb')) {
         window.ocsHighlighter?.highlightHeaders(el);
         el.dataset.ocsProcessed = 'true';
         processed++;
       }
     });
 
-    // Fallback: if no candidates matched but × exists, highlight inside body
-    if (processed === 0 && document.body && document.body.textContent.includes('×')) {
+    // Fallback: if no candidates matched but ⫻ exists, highlight inside body
+    if (processed === 0 && document.body && document.body.textContent.includes('\u2afb')) {
       window.ocsHighlighter?.highlightHeaders(document.body);
     }
 
