@@ -1,6 +1,6 @@
 # t611 — OCS Chrome Display
 
-Manifest V3 browser extension that detects structured chat messages across multiple AI platforms, highlights OCS Space-format section headers (lines beginning with `×`), and progressively enables richer visual rendering, navigation, and interaction with OCS-structured content.
+Manifest V3 browser extension that detects structured chat messages across multiple AI platforms, highlights OCS Space-format section headers (lines beginning with `⫻`), and progressively enables richer visual rendering, navigation, and interaction with OCS-structured content.
 
 Primary value: make long, multi-section OCS responses (and any similarly structured AI output) easier to scan, navigate, and work with inside existing chat UIs.
 
