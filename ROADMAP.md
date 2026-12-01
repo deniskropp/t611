@@ -98,7 +98,7 @@ Approach: content scripts with a shared core parser + thin site adapters for DOM
 - Whether to use Shadow DOM for injected UI
 - Scope of first site adapters (recommend starting with Grok + ChatGPT)
 - Storage of user preferences (chrome.storage.sync vs local) — currently local
-- Character normalisation (`×` vs `×` variants) for maximum robustness
+- Character normalisation (`⫻` vs variants) for maximum robustness
 
 ## 8. Next Immediate Actions
 
