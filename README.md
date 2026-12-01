@@ -1,18 +1,21 @@
 # t611 — OCS Chrome Display
 
-Manifest V3 browser extension that detects structured chat messages across multiple AI platforms, highlights OCS Space-format section headers (lines beginning with `⫻`), and progressively enables richer visual rendering, navigation, and interaction with OCS-structured content.
+Manifest V3 browser extension that detects structured chat messages across multiple AI platforms, highlights OCS Space-format section headers (lines beginning with `⫻`, U+2AFB), and lets you fold and jump those sections.
 
-Primary value: make long, multi-section OCS responses (and any similarly structured AI output) easier to scan, navigate, and work with inside existing chat UIs.
+Primary value: make long, multi-section OCS responses easier to scan, navigate, and work with inside existing chat UIs.
 
 ## Status
 
-Scaffold v0.1.4.1 uploaded from local `ocs-display-extension`.
+**v0.2.0** — phase 2 (parser and navigation).
 
-- Parser with known-type filter and type/subtype/id extraction
-- Type-aware highlighter
-- Floating outline panel with click-to-jump
-- Popup enable/disable toggle via chrome.storage
-- Content scripts matched to grok.com, chatgpt.com, claude.ai, gemini.google.com
+- Parser aligned to t333 canon 2.4.0-draft (SPEC §2). Only U+2AFB at line start is a header. Type, scope, and value are split. Scopes such as `obj` and `tas` are not types. `x-t<digits>` extension namespaces are known.
+- Legacy sigils `×` (U+00D7) and `⨻` (U+2A3B) are ignored unless “Normalise legacy sigils” is on.
+- Known types from t333 spaces and the t492 playbook: data, cmd, logic, flow, plan, display, context, protocol, query, end, kicklang, team, layer, rule, spec, tas.
+- Type-aware header styles and per-section collapse.
+- Floating outline with click-to-jump. Open/closed state is remembered.
+- Site adapters for Grok, ChatGPT, Claude, and Gemini (innermost message container).
+- Popup settings kept in `chrome.storage.local`.
+- Shortcuts: Alt+J / Alt+K move, Alt+[ fold, Alt+] open, Alt+O outline.
 
 ## Load unpacked
 
@@ -22,15 +25,11 @@ Scaffold v0.1.4.1 uploaded from local `ocs-display-extension`.
 4. Click “Load unpacked” and select the cloned folder
 5. Reload the extension after changes, then refresh AI chat tabs
 
-## Next steps
+After changing normalisation or fold-by-default, refresh the chat so existing messages re-parse.
 
-- Align `KNOWN_TYPES` and regex with current OCS canon (t333)
-- Add site-specific adapters for reliable message container detection
-- Collapse/expand sections
-- Progressive visual rendering and theming aligned with OCS/Display
-- Export structured message
+## Next
 
-See roadmap discussion in project context.
+Phase 3: theming depth, export, optional overlay re-render, nested sections if a message needs them.
 
 ## Related
 

@@ -1,8 +1,8 @@
 {
   "manifest_version": 3,
   "name": "OCS/Display",
-  "version": "0.1.4.1",
-  "description": "Highlights OCS Space-format section headers (×) and enhances structured chat messages across AI platforms.",
+  "version": "0.2.0",
+  "description": "Reads OCS Space-format sections (U+2AFB) in AI chats: type-aware headers, collapse, and an outline.",
   "action": {
     "default_popup": "src/popup/popup.html",
     "default_title": "OCS/Display"
@@ -20,7 +20,13 @@
         "https://claude.ai/*",
         "https://gemini.google.com/*"
       ],
-      "js": ["src/content/parser.js", "src/content/highlighter.js", "src/content/content.js"],
+      "js": [
+        "src/shared/defaults.js",
+        "src/content/parser.js",
+        "src/content/adapters.js",
+        "src/content/highlighter.js",
+        "src/content/content.js"
+      ],
       "css": ["src/content/styles.css"],
       "run_at": "document_idle"
     }

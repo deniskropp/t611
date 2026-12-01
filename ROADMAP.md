@@ -1,31 +1,30 @@
 # OCS/Display Chrome Extension — Feature Roadmap
 
 **Project:** t611 — OCS Chrome Display  
-**Version:** 0.1 (Roadmap)  
+**Version:** 0.2.0  
 **Date:** 2026-12-01  
-**Status:** Draft — aligned to current scaffold (v0.1.4.1)
+**Status:** Phase 2 landed in the extension (v0.2.0)
 
 ## 1. Purpose
 
-A Manifest V3 browser extension that detects structured chat messages across multiple AI platforms, highlights OCS Space-format section headers (lines beginning with `⫻`), and progressively enables richer visual rendering, navigation, and interaction with OCS-structured content.
+A Manifest V3 browser extension that detects structured chat messages across multiple AI platforms, highlights OCS Space-format section headers (lines beginning with `⫻`, U+2AFB), and progressively enables richer visual rendering, navigation, and interaction with OCS-structured content.
 
 Primary value: make long, multi-section OCS responses (and any similarly structured AI output) easier to scan, navigate, and work with inside existing chat UIs.
 
 ## 2. Target Platforms (Initial)
 
-- Grok / xAI chat interfaces (`grok.com`)
+- Grok / xAI chat interfaces (`grok.com`, `grok.x.ai`)
 - ChatGPT (`chatgpt.com`)
 - Claude (`claude.ai`)
 - Gemini (`gemini.google.com`)
-- Additional platforms via configuration (content-script matches + site-specific adapters)
 
-Approach: content scripts with a shared core parser + thin site adapters for DOM selectors and message containers.
+Approach: content scripts with a shared core parser + thin site adapters for DOM selectors and message containers. The innermost matching container wins.
 
 ## 3. Feature Tiers
 
-### MVP (Phase 1) — largely implemented
+### MVP (Phase 1) — done in v0.1.4.1
 - Detect chat message containers on supported sites
-- Parse message text for lines starting with `×` (section headers)
+- Parse message text for lines starting with `⫻` (section headers)
 - Visually highlight section headers (type-aware CSS classes)
 - Floating outline panel with click-to-jump (type-coloured)
 - Basic on/off toggle via extension popup + chrome.storage
@@ -33,21 +32,21 @@ Approach: content scripts with a shared core parser + thin site adapters for DOM
 - Known-type filter to reduce prose false positives
 - Debounced MutationObserver for dynamic chats
 
-### Core (Phase 2)
-- Full section parser (header + body extraction) — partial
+### Core (Phase 2) — done in v0.2.0
+- Full section parser (header + body, type / scope / value)
 - Collapse/expand individual sections
-- Persistent user settings (highlight style, colors, enabled sites)
-- Site-specific adapters for reliable message detection
-- Keyboard shortcuts for navigation
-- Persist outline open/closed state
+- Persistent user settings (highlight, fold-by-default, legacy normalisation, unknown types, per-site)
+- Site adapters for Grok, ChatGPT, Claude, and Gemini
+- Keyboard shortcuts for navigation and folding (Alt+J / Alt+K / Alt+[ / Alt+] / Alt+O)
+- Persist outline open/closed state, with a reopen button
 
 ### Enhanced (Phase 3)
-- Theming system aligned with OCS visual language
+- Theming system aligned with OCS visual language, beyond the type colours
 - Support for nested or multi-level sections
 - Export structured message (Markdown / plain text with section markers)
 - Copy section or full message with preserved structure
 - Optional “OCS mode” overlay that re-renders the message in a cleaner Space layout
-- Per-site enable/disable and custom CSS injection points
+- Per-site custom CSS injection points
 
 ### Future / Beyond
 - AI-assisted section summarization or extraction
@@ -59,54 +58,54 @@ Approach: content scripts with a shared core parser + thin site adapters for DOM
 
 ## 4. Technical Architecture (High-Level)
 
-- **manifest.json** (Manifest V3) — present
+- **manifest.json** (Manifest V3)
   - content_scripts with matches for target domains
   - action (popup)
   - storage permission
   - host permissions
-- **Content scripts** — present
-  - Shared parser module (detects `×` headers, builds section tree, known-type filter)
-  - Site adapters (selectors for message containers, mutation observers) — to refine
-  - Highlighter + UI injector + outline panel
-- **Popup / Options page** — popup present
-  - Enable/disable, style preferences, site toggles
-- **Background service worker** — minimal present
-  - Lightweight coordination, storage sync
-- **Styling** — present
-  - Isolated CSS (prefixed classes) to avoid host-page conflicts
+- **Content scripts**
+  - Shared parser (U+2AFB headers, known-type filter, extension namespaces)
+  - Site adapters (selectors, innermost match)
+  - Highlighter + collapse + outline panel
+- **Popup**
+  - Enable, outline, fold-by-default, legacy normalisation, unknown types, site toggles
+- **Background service worker**
+  - Seeds default settings without clobbering existing ones
+- **Styling**
+  - Prefixed classes. Turning display off hides chrome without deleting host text
 
 ## 5. Phased Roadmap
 
 | Phase | Focus                          | Key Deliverables                          | Status     |
 |-------|--------------------------------|-------------------------------------------|------------|
 | 1     | MVP Highlighter + Outline      | Manifest scaffold, parser, type-aware highlighting, outline panel | Done (v0.1.4.1) |
-| 2     | Parser + Navigation polish     | Collapse/expand, site adapters, settings persistence | Next       |
-| 3     | Polish & Multi-site            | Adapters for 3–4 platforms, theming, export     | Follow-up  |
-| 4     | Advanced Features              | Overlay rendering, extensibility, integrations | Later      |
+| 2     | Parser + Navigation polish     | Collapse/expand, site adapters, settings persistence | Done (v0.2.0) |
+| 3     | Polish & Multi-site            | Theming depth, export, overlay | Next |
+| 4     | Advanced Features              | Extensibility, integrations | Later |
 
 ## 6. Non-Functional Requirements
 
-- Minimal performance impact (MutationObserver + throttled parsing)
-- No interference with host page functionality
+- Minimal performance impact (MutationObserver + throttled parsing, skip if the message stamp is unchanged)
+- No interference with host page functionality (composer is excluded; shortcuts require Alt)
 - Clear visual distinction without breaking existing chat styles
 - Easy to extend with new site adapters
 - User control (opt-in, per-site, easy disable)
 
-## 7. Open Decisions
+## 7. Decisions (resolved in v0.2.0)
 
-- Exact visual treatment of highlighted headers (color, border, icon) — partial (type colours exist)
-- Whether to use Shadow DOM for injected UI
-- Scope of first site adapters (recommend starting with Grok + ChatGPT)
-- Storage of user preferences (chrome.storage.sync vs local) — currently local
-- Character normalisation (`⫻` vs variants) for maximum robustness
+- Headers use a left bar and type colour. Unknown types stay dim and are omitted from the outline unless asked for.
+- Injected UI does not use Shadow DOM, so type colour can inherit host text colour. Prefixed classes limit collisions.
+- First adapters are Grok and ChatGPT, with Claude and Gemini on the same table.
+- Preferences stay in `chrome.storage.local` (not sync).
+- Character policy follows canon: only U+2AFB opens a section. U+00D7 and U+2A3B are ignored unless the user turns on normalisation. A space after the marker is not a header. A prose cross such as `5 × 3` is not a header.
 
 ## 8. Next Immediate Actions
 
-1. Align parser `KNOWN_TYPES` and regex with current OCS canon (t333 / t492).
-2. Add first dedicated site adapter (Grok or ChatGPT) for more reliable message container detection.
-3. Implement collapse/expand for individual sections.
-4. Expand header styles for full type-aware visual treatment.
-5. Load-test unpacked on live Grok/ChatGPT sessions and iterate.
+1. Deeper theming aligned with the OCS visual language (still type-coloured, but with a shared theme token set).
+2. Export a structured message, and copy one section with its marker intact.
+3. Optional overlay that re-renders the message when in-place collapse fights the host DOM.
+4. Nested sections, only if real messages need them.
+5. Notes from live Grok and ChatGPT sessions: adjust selectors if a host DOM moves.
 
 ---
 
